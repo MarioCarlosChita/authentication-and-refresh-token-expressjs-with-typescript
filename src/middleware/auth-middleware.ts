@@ -1,13 +1,14 @@
 import { NextFunction, Request, Response } from "express";
 import { JwtService } from "../services/jwt-service";
 import { TokenRepository } from "../repository/token-repository";
+import {Token} from "../entity/token";
 
 export const authMiddleware = async (
     req: Request,
     res: Response,
     next: NextFunction
 ) => {
-    const header = req.headers.authorization;
+    const header:string|undefined = req.headers.authorization;
     if (!header || !header.startsWith("Bearer ")) {
         return res.status(401).json({
             message: "unauthorized",
@@ -15,7 +16,7 @@ export const authMiddleware = async (
         });
     }
 
-    const token = header.split(" ")[1];
+    const token:string = header.split(" ")[1];
     if (!token) {
         return res.status(401).json({
             message: "unauthorized",
@@ -23,7 +24,7 @@ export const authMiddleware = async (
         });
     }
 
-    const isTokenValid = JwtService.isAcessTokenValid(token);
+    const isTokenValid:boolean = JwtService.isAcessTokenValid(token);
     if (!isTokenValid) {
         return res.status(401).json({
             message: "unauthorized",
@@ -32,15 +33,15 @@ export const authMiddleware = async (
     }
 
     const tokenRepository: TokenRepository = new TokenRepository();
-    const acessTokenResult = await tokenRepository.findAccessToken(token);
+    const accessTokenResult:Token |null = await tokenRepository.findAccessToken(token);
 
-    if (acessTokenResult?.revokedAt) {
+    if (accessTokenResult?.revokedAt) {
         return res.status(401).json({
             message: "unauthorized",
             status: 401,
         });
     } 
     
-    req.userId=acessTokenResult?.userId;
+    req.userId=accessTokenResult?.userId;
     next();
 }

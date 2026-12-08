@@ -17,12 +17,12 @@ export class TaskController {
             const id = Number(req.params.id);
             const result = await this.taskRepository.show(id);
             if (result == null) {
-                res.status(404).json({
+               return res.status(404).json({
                     status: 404,
                     message: 'Task not found'
                 })
             } else {
-                res.status(200).json({
+               return res.status(200).json({
                     task: result,
                     status: 200,
                     message: 'success'
