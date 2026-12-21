@@ -8,9 +8,8 @@ export function taskRoutes(
     const router = Router();
     router.post("/", authMiddleware, taskController.create);
     router.get("/", authMiddleware, taskController.list);
+    router.get('/user',authMiddleware, taskController.getUserTasks);
     router.get("/:id", authMiddleware, taskController.show);
     router.put("/:id", authMiddleware, taskController.update);
-
-
     return router;
 }

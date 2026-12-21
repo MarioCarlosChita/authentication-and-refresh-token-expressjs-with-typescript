@@ -20,6 +20,8 @@ app.use('/api/v1/task', taskRoutes(container.controller.taskController));
 app.use('/api/v1/user', userRoutes(container.controller.userController));
 app.use('/api/v1/auth', authRoutes(container.controller.authController));
 
+
+
 app.use(errorMiddleware);
 
 app.listen(PORT, () => {

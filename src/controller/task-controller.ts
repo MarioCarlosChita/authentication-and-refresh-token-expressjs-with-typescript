@@ -1,22 +1,23 @@
 import { Request, Response } from "express";
 import { CreateTask } from "../dto/create-task";
-import { TaskRepository } from "../repository/task-repository";
+import {ITaskRepository} from "../repository/task-repository";
 import { UpdateTask } from "../dto/update-task";
 import { createTaskSchema, updateTaskSchema } from "../validator/task-validator";
+import {Task} from "../entity/task";
 
 
 export class TaskController {
 
-    constructor(private readonly taskRepository: TaskRepository) { }
+    constructor(private readonly taskRepository: ITaskRepository) { }
 
     public show = async (
         req: Request,
         res: Response
     ) => {
         try {
-            const id = Number(req.params.id);
-            const result = await this.taskRepository.show(id);
-            if (result == null) {
+            const id:number = Number(req.params.id);
+            const result:Task|null  = await this.taskRepository.show(id);
+            if (!result) {
                return res.status(404).json({
                     status: 404,
                     message: 'Task not found'
@@ -28,15 +29,12 @@ export class TaskController {
                     message: 'success'
                 });
             }
-
-
         } catch (error) {
             return res.status(500).json(
                 {
                     message: 'Internal server error',
                     status: 500
                 }
-
             );
         }
     }
@@ -137,6 +135,29 @@ export class TaskController {
                 }
             );
         }
+    }
+
+    public getUserTasks =async (
+        req:Request,
+        res:Response
+    )=>{
+      try{
+        const userId = req.userId ?? 0;
+        const result:Array<Task> =  await this.taskRepository.getUserTasks(userId);
+
+        return res.status(200).json({
+            tasks: result,
+            message:"success",
+            status:200,
+        });
+
+      }catch (error){
+        return res.status(500).json(
+          {
+              message: 'Internal server error',
+              status: 500
+          })
+      }
     }
 }
 

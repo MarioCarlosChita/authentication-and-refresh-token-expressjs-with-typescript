@@ -1,12 +1,12 @@
 import { Request, Response } from "express";
-import { AuthRepository } from "../repository/auth-repository";
+import {AuthRepository, IAuthRepository} from "../repository/auth-repository";
 import { createUserSchema } from "../validator/user-validator";
 import { PasswordService } from "../services/password-service";
 import { CreateUser } from "../dto/create-user";
 import { credentialSchema } from "../validator/credential-validator";
 import { JwtService } from "../services/jwt-service";
 import { CreateToken } from "../dto/create-token";
-import { TokenRepository } from "../repository/token-repository";
+import {ITokenReposiory, TokenRepository} from "../repository/token-repository";
 import { createRevokeToken } from "../dto/create-revoke-token";
 import { refreshTokenSchema } from "../validator/refresh-token.validator";
 
@@ -14,8 +14,8 @@ import { refreshTokenSchema } from "../validator/refresh-token.validator";
 export class AuthController {
 
     constructor(
-        private readonly authRepository: AuthRepository,
-        private readonly tokenRepository: TokenRepository
+        private readonly authRepository: IAuthRepository,
+        private readonly tokenRepository: ITokenReposiory
     ) { }
 
     public login = async (

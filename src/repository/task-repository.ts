@@ -10,6 +10,7 @@ export interface ITaskRepository {
     index(): Promise<Array<Task>>;
     update(update: UpdateTask, id: number): Promise<boolean>;
     show(id: number): Promise<Task | null>;
+    getUserTasks(useId:number):Promise<Task[]>;
 }
 
 
@@ -61,5 +62,14 @@ export class TaskRepository implements ITaskRepository {
          `);
         return tasks as Array<Task>;
 
+    }
+    public async getUserTasks(userId:number):Promise<Task[]>{
+        const [tasks] = await database.execute<RowDataPacket[]>(`
+          SELECT
+            * 
+          FROM task   
+          WHERE userId = ?
+         ` , [userId]);
+        return tasks as Array<Task>;
     }
 }
